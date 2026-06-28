@@ -12,6 +12,7 @@ import SaisiePresences from "./pages/SaisiePresences";
 import Inscrire from "./pages/Inscrire";
 import MonEcole from "./pages/MonEcole";
 import RecapSalaires from "./pages/RecapSalaires";
+import Etablissements from "./pages/Etablissements";
 
 // Protège les routes : redirige vers la connexion si non authentifié
 function RoutePrivee({ children }) {
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="inscrire" element={<Inscrire />} />
         <Route path="mon-ecole" element={<MonEcole />} />
         <Route path="recap-salaires" element={<RecapSalaires />} />
+        <Route path="etablissements" element={<Etablissements />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -110,6 +110,25 @@ h3 { font-size: 1.1rem; font-weight: 600; }
   align-items: center;
   gap: 0.4rem;
 }
+.logo-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.logo-emoji { font-size: 1.5rem; }
+.logo-nom {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .sidebar nav { display: flex; flex-direction: column; gap: 0.15rem; }
 .nav-groupe { margin-top: 1.1rem; }
 .nav-groupe-titre {

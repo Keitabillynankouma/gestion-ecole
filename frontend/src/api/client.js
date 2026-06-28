@@ -52,6 +52,17 @@ export async function telechargerFichier(url, params, nomFichier) {
   window.URL.revokeObjectURL(blobUrl);
 }
 
+// Construit l'URL absolue d'un média (logo, photo) selon l'environnement.
+export function urlMedia(chemin) {
+  if (!chemin) return null;
+  if (chemin.startsWith("http")) return chemin;
+  if (import.meta.env.DEV) {
+    const { protocol, hostname } = window.location;
+    return `${protocol}//${hostname}:8000${chemin}`;
+  }
+  return chemin; // production : même domaine
+}
+
 // Ouvre un sélecteur de fichier image et l'envoie en PATCH (multipart) sur l'URL donnée.
 export function choisirEtEnvoyerImage(patchUrl, champ = "photo", onDone) {
   const input = document.createElement("input");

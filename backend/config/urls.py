@@ -12,6 +12,8 @@ from django.http import HttpResponse, HttpResponseNotFound
 from django.views import View
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from tenants.views import GestionEcolesView
+
 
 class SpaView(View):
     """Renvoie l'index.html du frontend React (routage côté client)."""
@@ -29,6 +31,9 @@ urlpatterns = [
     # Authentification JWT
     path("api/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+
+    # Gestion des établissements (super-administrateur)
+    path("api/super/ecoles/", GestionEcolesView.as_view(), name="super-ecoles"),
 
     # Modules métier
     path("api/comptes/", include("comptes.urls")),

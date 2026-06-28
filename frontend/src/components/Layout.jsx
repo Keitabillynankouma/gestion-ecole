@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import api, { urlMedia } from "../api/client";
 
 // roles undefined = visible par tous. Sinon, liste des rôles autorisés
 // (DIRECTION et superutilisateur voient toujours tout).
@@ -55,12 +57,14 @@ const GROUPES = [
     liens: [
       { to: "/mon-ecole", label: "Mon école", roles: [] },
       { to: "/r/utilisateurs", label: "Utilisateurs", roles: [] },
+      { to: "/etablissements", label: "Établissements", superOnly: true },
     ],
   },
 ];
 
 function peutVoir(lien, u) {
   if (!u) return false;
+  if (lien.superOnly) return !!u.is_superuser; // réservé au super-administrateur
   if (u.is_superuser || u.role === "DIRECTION") return true;
   if (!lien.roles) return true; // visible par tous les connectés
   return lien.roles.includes(u.role);
@@ -69,6 +73,11 @@ function peutVoir(lien, u) {
 export default function Layout() {
   const { utilisateur, deconnexion } = useAuth();
   const navigate = useNavigate();
+  const [ecole, setEcole] = useState(null);
+
+  useEffect(() => {
+    api.get("/comptes/ecole/").then(({ data }) => setEcole(data)).catch(() => {});
+  }, []);
 
   function seDeconnecter() {
     deconnexion();
@@ -78,7 +87,14 @@ export default function Layout() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <h1 className="logo">🎓 Gestion École</h1>
+        <div className="logo">
+          {ecole && ecole.logo ? (
+            <img src={urlMedia(ecole.logo)} alt="Logo" className="logo-img" />
+          ) : (
+            <span className="logo-emoji">🎓</span>
+          )}
+          <span className="logo-nom">{(ecole && ecole.nom) || "Gestion École"}</span>
+        </div>
         <nav>
           <NavLink to="/" end className="lien">
             Tableau de bord
