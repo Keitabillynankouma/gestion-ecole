@@ -23,10 +23,16 @@ class Command(BaseCommand):
     help = "Configure l'école de démonstration avec le domaine public Railway."
 
     def handle(self, *args, **opts):
-        domaine = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        domaine = (
+            os.getenv("APP_HOST")
+            or os.getenv("RENDER_EXTERNAL_HOSTNAME")
+            or os.getenv("RAILWAY_PUBLIC_DOMAIN")
+            or ""
+        ).strip()
         if not domaine:
             self.stdout.write(self.style.WARNING(
-                "RAILWAY_PUBLIC_DOMAIN absent — école démo non configurée."))
+                "Domaine public absent (APP_HOST / RENDER_EXTERNAL_HOSTNAME) — "
+                "école démo non configurée."))
             return
 
         schema = os.getenv("DEMO_SCHEMA", "demo")

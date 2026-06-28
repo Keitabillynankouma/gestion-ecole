@@ -211,11 +211,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SERVE_FRONTEND = os.getenv("SERVE_FRONTEND") == "1"
 FRONTEND_DIST = BASE_DIR / "frontend_dist"
 
-# Domaine public fourni automatiquement par Railway (ex. monapp.up.railway.app)
-RAILWAY_PUBLIC_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
-if RAILWAY_PUBLIC_DOMAIN:
-    ALLOWED_HOSTS += [RAILWAY_PUBLIC_DOMAIN, ".railway.app", ".up.railway.app"]
-    CSRF_TRUSTED_ORIGINS = [f"https://{RAILWAY_PUBLIC_DOMAIN}", "https://*.railway.app"]
+# Domaine public de l'hébergeur (Render, Railway…), détecté automatiquement.
+PUBLIC_HOST = (
+    os.getenv("APP_HOST")
+    or os.getenv("RENDER_EXTERNAL_HOSTNAME")
+    or os.getenv("RAILWAY_PUBLIC_DOMAIN")
+    or ""
+).strip()
+if PUBLIC_HOST:
+    ALLOWED_HOSTS += [PUBLIC_HOST, ".onrender.com", ".railway.app", ".up.railway.app"]
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{PUBLIC_HOST}",
+        "https://*.onrender.com",
+        "https://*.railway.app",
+    ]
 
 # Base de données : si DATABASE_URL est présent (Railway), on l'utilise.
 if os.getenv("DATABASE_URL"):
