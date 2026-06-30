@@ -162,6 +162,24 @@ def _dessiner_drapeau(c, x, y, w, h):
     c.rect(x, y, w, h, stroke=1, fill=0)
 
 
+def _image_reader(filefield):
+    """ImageReader depuis un champ fichier : disque local (path) ou distant (Cloudinary)."""
+    from reportlab.lib.utils import ImageReader
+    if not filefield:
+        return None
+    try:
+        return ImageReader(filefield.path)  # stockage disque
+    except Exception:
+        pass
+    try:
+        filefield.open("rb")  # stockage distant : on lit le contenu
+        contenu = filefield.read()
+        filefield.close()
+        return ImageReader(BytesIO(contenu))
+    except Exception:
+        return None
+
+
 def _dessiner_carte(c, x, y, w, h, ecole, eleve, classe_nom, annee_lib):
     """Dessine une carte scolaire (officielle) au format CR80, coin bas-gauche (x, y)."""
     from reportlab.lib import colors
@@ -194,8 +212,9 @@ def _dessiner_carte(c, x, y, w, h, ecole, eleve, classe_nom, annee_lib):
 
     tx = x + 3 * mm
     try:
-        if getattr(ecole, "logo", None) and ecole.logo:
-            c.drawImage(ImageReader(ecole.logo.path), x + 1.5 * mm, bande_y + 0.5 * mm,
+        img_logo = _image_reader(getattr(ecole, "logo", None))
+        if img_logo:
+            c.drawImage(img_logo, x + 1.5 * mm, bande_y + 0.5 * mm,
                         width=7 * mm, height=7 * mm, mask="auto", preserveAspectRatio=True)
             tx = x + 10 * mm
     except Exception:
@@ -224,8 +243,9 @@ def _dessiner_carte(c, x, y, w, h, ecole, eleve, classe_nom, annee_lib):
     c.rect(px, py, photo_w, photo_h, stroke=1, fill=0)
     dessine_photo = False
     try:
-        if eleve.photo and eleve.photo:
-            c.drawImage(ImageReader(eleve.photo.path), px, py, width=photo_w, height=photo_h,
+        img_photo = _image_reader(eleve.photo)
+        if img_photo:
+            c.drawImage(img_photo, px, py, width=photo_w, height=photo_h,
                         mask="auto", preserveAspectRatio=True)
             dessine_photo = True
     except Exception:

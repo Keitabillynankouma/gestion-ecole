@@ -249,6 +249,16 @@ if SERVE_FRONTEND:
     except ImportError:
         pass
 
+# Stockage des images sur Cloudinary (si CLOUDINARY_URL est défini).
+# Cloudinary ne nécessite pas de carte bancaire pour l'offre gratuite.
+# La bibliothèque cloudinary lit automatiquement la variable CLOUDINARY_URL.
+if os.getenv("CLOUDINARY_URL"):
+    try:
+        import cloudinary_storage  # noqa: F401
+        DEFAULT_FILE_STORAGE = "config.storages_cloudinary.TenantCloudinaryStorage"
+    except ImportError:
+        pass
+
 # Sécurité (quand DEBUG est désactivé)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -201,19 +201,24 @@ h3 { font-size: 1.1rem; font-weight: 600; }
   transition: background 0.15s;
 }
 .btn-primaire:hover { background: var(--primaire-fonce); }
-.btn-primaire:disabled { background: #c7d2fe; cursor: not-allowed; }
+/* Désactivé : on garde le texte blanc lisible (juste atténué), pas un bouton « flou ». */
+.btn-primaire:disabled { background: var(--primaire); opacity: 0.55; cursor: not-allowed; }
+
+/* Boutons d'action des tableaux (Modifier / Suppr.) : de vraies puces lisibles. */
 .btn-lien {
-  background: none;
-  border: none;
-  color: var(--primaire);
+  background: var(--primaire-clair);
+  border: 1px solid #c7d2fe;
+  color: var(--primaire-fonce);
   cursor: pointer;
-  padding: 0.2rem 0.45rem;
-  font-size: 0.85rem;
-  border-radius: 6px;
+  padding: 0.34rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 7px;
+  transition: background 0.12s, border-color 0.12s;
 }
-.btn-lien.danger { color: var(--danger); }
-.btn-lien:hover { background: var(--primaire-clair); }
-.btn-lien.danger:hover { background: #fef2f2; }
+.btn-lien:hover { background: #e0e7ff; border-color: #a5b4fc; }
+.btn-lien.danger { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.btn-lien.danger:hover { background: #fee2e2; border-color: #fca5a5; }
 
 /* ---------------- Recherche / filtres ---------------- */
 .barre-recherche {
@@ -234,7 +239,7 @@ h3 { font-size: 1.1rem; font-weight: 600; }
   cursor: pointer;
   font-weight: 600;
 }
-.barre-recherche button:disabled { background: #c7d2fe; cursor: not-allowed; }
+.barre-recherche button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------------- Tableaux ---------------- */
 .tableau {
