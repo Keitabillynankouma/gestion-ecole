@@ -28,6 +28,7 @@ const GROUPES = [
     titre: "Notes",
     liens: [
       { to: "/r/matieres", label: "Matières", roles: ["SECRETARIAT", "ENSEIGNANT"] },
+      { to: "/coefficients", label: "Coefficients (par classe)", roles: ["SECRETARIAT"] },
       { to: "/r/trimestres", label: "Trimestres", roles: ["SECRETARIAT"] },
       { to: "/r/evaluations", label: "Évaluations", roles: ["SECRETARIAT", "ENSEIGNANT"] },
       { to: "/saisie-notes", label: "Saisie notes (classe)", roles: ["ENSEIGNANT"] },

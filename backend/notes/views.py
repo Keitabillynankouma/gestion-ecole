@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from comptes.models import Utilisateur
 from comptes.permissions import role_permission, SECRETARIAT, ENSEIGNANT
 from eleves.models import Eleve
-from .models import Matiere, Trimestre, Evaluation, Note
+from .models import Matiere, Trimestre, Evaluation, Note, ClasseMatiere
 from .serializers import (
     MatiereSerializer, TrimestreSerializer, EvaluationSerializer, NoteSerializer,
 )
@@ -33,20 +33,30 @@ def calculer_bulletin(eleve, trimestre_id):
     notes = (
         Note.objects
         .filter(eleve=eleve, evaluation__trimestre_id=trimestre_id)
-        .select_related("evaluation__matiere")
+        .select_related("evaluation__matiere", "evaluation__classe")
     )
     par_matiere = defaultdict(list)
-    infos = {}
+    infos = {}  # matiere_id -> (nom, classe_id, coefficient_defaut)
     for note in notes:
-        matiere = note.evaluation.matiere
+        ev = note.evaluation
+        matiere = ev.matiere
         par_matiere[matiere.id].append(note.valeur_sur_20)
-        infos[matiere.id] = (matiere.nom, matiere.coefficient)
+        infos[matiere.id] = (matiere.nom, ev.classe_id, matiere.coefficient)
+
+    # Coefficients propres aux classes concernées (une seule requête).
+    overrides = {}
+    classes_ids = {classe_id for (_, classe_id, _) in infos.values()}
+    if classes_ids:
+        for cm in ClasseMatiere.objects.filter(classe_id__in=classes_ids):
+            overrides[(cm.classe_id, cm.matiere_id)] = cm.coefficient
 
     lignes = []
     total_points = 0
     total_coeffs = 0
     for matiere_id, valeurs in par_matiere.items():
-        nom, coeff = infos[matiere_id]
+        nom, classe_id, coeff_defaut = infos[matiere_id]
+        # Coefficient de la classe s'il existe, sinon le coefficient par défaut.
+        coeff = overrides.get((classe_id, matiere_id), coeff_defaut)
         moyenne = round(sum(valeurs) / len(valeurs), 2)
         lignes.append({
             "matiere": nom, "coefficient": coeff, "moyenne": moyenne,
@@ -63,6 +73,56 @@ class MatiereViewSet(viewsets.ModelViewSet):
     queryset = Matiere.objects.all()
     serializer_class = MatiereSerializer
     permission_classes = [EcritureSecretariat]
+
+
+class CoefficientsClasseView(APIView):
+    """
+    Coefficients des matières pour une classe donnée.
+
+    GET ?classe=<id> : renvoie toutes les matières avec leur coefficient
+        effectif pour cette classe (le coefficient propre à la classe s'il
+        existe, sinon le coefficient par défaut de la matière).
+    POST {classe, lignes:[{matiere, coefficient}, ...]} : enregistre en masse.
+    """
+    permission_classes = [EcritureSecretariat]
+
+    def get(self, request):
+        classe_id = request.query_params.get("classe")
+        if not classe_id:
+            return Response({"detail": "Paramètre 'classe' requis."}, status=400)
+        overrides = {
+            cm.matiere_id: cm.coefficient
+            for cm in ClasseMatiere.objects.filter(classe_id=classe_id)
+        }
+        lignes = [
+            {
+                "matiere": m.id,
+                "matiere_nom": m.nom,
+                "coefficient": overrides.get(m.id, m.coefficient),
+                "personnalise": m.id in overrides,
+            }
+            for m in Matiere.objects.all()
+        ]
+        return Response({"classe": int(classe_id), "lignes": lignes})
+
+    def post(self, request):
+        classe_id = request.data.get("classe")
+        lignes = request.data.get("lignes", [])
+        if not classe_id:
+            return Response({"detail": "Paramètre 'classe' requis."}, status=400)
+        enregistrees = 0
+        for ligne in lignes:
+            matiere_id = ligne.get("matiere")
+            coefficient = ligne.get("coefficient")
+            if matiere_id is None or coefficient in (None, ""):
+                continue
+            ClasseMatiere.objects.update_or_create(
+                classe_id=classe_id,
+                matiere_id=matiere_id,
+                defaults={"coefficient": int(coefficient)},
+            )
+            enregistrees += 1
+        return Response({"detail": "Coefficients enregistrés.", "enregistrees": enregistrees})
 
 
 class TrimestreViewSet(viewsets.ModelViewSet):

@@ -6,6 +6,7 @@ import resources from "./config/resources";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Bulletin from "./pages/Bulletin";
+import Coefficients from "./pages/Coefficients";
 import Situation from "./pages/Situation";
 import SaisieNotes from "./pages/SaisieNotes";
 import SaisiePresences from "./pages/SaisiePresences";
@@ -44,6 +45,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="r/:cle" element={<RessourceRoute />} />
         <Route path="bulletin" element={<Bulletin />} />
+        <Route path="coefficients" element={<Coefficients />} />
         <Route path="situation" element={<Situation />} />
         <Route path="saisie-notes" element={<SaisieNotes />} />
         <Route path="saisie-presences" element={<SaisiePresences />} />

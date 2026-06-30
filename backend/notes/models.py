@@ -26,6 +26,27 @@ class Matiere(models.Model):
         return self.nom
 
 
+class ClasseMatiere(models.Model):
+    """
+    Coefficient d'une matière pour une classe donnée.
+
+    Le coefficient peut varier selon la classe (ex. Maths coef 4 en Terminale,
+    coef 2 en 6e). S'il n'existe pas de ligne pour une (classe, matière), on
+    retombe sur le coefficient par défaut de la matière.
+    """
+    classe = models.ForeignKey(Classe, on_delete=models.CASCADE, related_name="coefficients")
+    matiere = models.ForeignKey(Matiere, on_delete=models.CASCADE, related_name="coefficients_classe")
+    coefficient = models.PositiveSmallIntegerField("Coefficient", default=1)
+
+    class Meta:
+        verbose_name = "Coefficient par classe"
+        verbose_name_plural = "Coefficients par classe"
+        unique_together = ("classe", "matiere")
+
+    def __str__(self):
+        return f"{self.matiere} — {self.classe.nom} : coef {self.coefficient}"
+
+
 class Trimestre(models.Model):
     """Un des trois trimestres d'une année scolaire."""
     annee = models.ForeignKey(AnneeScolaire, on_delete=models.CASCADE, related_name="trimestres")

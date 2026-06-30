@@ -204,12 +204,12 @@ const resources = {
     columns: [
       { key: "nom", label: "Nom" },
       { key: "code", label: "Code" },
-      { key: "coefficient", label: "Coefficient" },
+      { key: "coefficient", label: "Coef. par défaut" },
     ],
     fields: [
       { name: "nom", label: "Nom", type: "text", required: true },
       { name: "code", label: "Code", type: "text" },
-      { name: "coefficient", label: "Coefficient", type: "number", required: true },
+      { name: "coefficient", label: "Coefficient par défaut (modifiable par classe)", type: "number", required: true },
     ],
   },
 
