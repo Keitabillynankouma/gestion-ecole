@@ -450,7 +450,14 @@ h3 { font-size: 1.15rem; font-weight: 700; }
   transition: background 0.12s;
 }
 .formulaire-actions button:hover { background: #f8fafc; }
-.formulaire-actions .btn-primaire { border: none; color: #fff; }
+.formulaire-actions .btn-primaire {
+  border: none;
+  color: #fff;
+  background: var(--primaire-grad);
+  box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+}
+.formulaire-actions .btn-primaire:hover { background: var(--primaire-grad); filter: brightness(1.04); }
+.formulaire-actions .btn-primaire:disabled { opacity: 0.55; box-shadow: none; }
 
 /* ---------------- Bulletin ---------------- */
 .carte-bulletin {
